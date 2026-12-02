@@ -163,7 +163,12 @@ export class LocalDadosStepComponent implements OnChanges, OnInit {
         bairro: endereco.bairro,
         cidadeId: cidadeId ?? undefined,
       });
-      if (cidadeId == null) this.avisoCep.set('Selecione a cidade: não foi possível identificá-la pelo CEP.');
+      if (cidadeId == null) {
+        // A cidade anterior não vale para o novo CEP: sem limpar, dava para salvar a cidade errada.
+        this.form.controls.idCidade.setValue(null);
+        this.uf.set(this.ufs().includes(endereco.uf) ? endereco.uf : '');
+        this.avisoCep.set('Selecione a cidade: não foi possível identificá-la pelo CEP.');
+      }
 
       await this.geocodificar(`${endereco.logradouro}, ${endereco.localidade} - ${endereco.uf}`);
     } catch {

@@ -122,6 +122,8 @@ describe('LocalDadosStepComponent', () => {
     cep.consultar.mockReturnValue(of({ logradouro: 'Rua B', bairro: 'Centro', localidade: 'Outra', uf: 'MG' }));
     await comp.aoSairDoCep();
     expect(comp.avisoCep()).toContain('Selecione a cidade');
+    expect(comp.form.value.idCidade).toBeNull();
+    expect(comp.uf()).toBe('');
   });
 
   it('falha ao carregar cidades mostra erro e permite tentar de novo (VEI-SUP-66)', () => {
