@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { GoogleMap, MapMarker } from '@angular/google-maps';
 import { firstValueFrom } from 'rxjs';
+import { CidadeLookup } from '../../../core/models/wl.models';
 import { LocalDadosPayload } from '../models/local.model';
 import { AurumButtonComponent } from '../../../shared/aurum/aurum-button.component';
 import { GoogleMapsLoaderService } from '../../../core/services/google-maps-loader.service';
@@ -66,6 +67,13 @@ export class LocalDadosStepComponent implements OnChanges, OnInit {
   readonly consultandoCep = signal(false);
   readonly avisoCep = signal<string | null>(null);
 
+  // A UF só filtra a lista de cidades: fica fora do form para não ir no payload (VEI-SUP-66).
+  private readonly cidades = signal<CidadeLookup[]>([]);
+  readonly uf = signal('');
+  readonly erroCidades = signal(false);
+  readonly ufs = computed(() => [...new Set(this.cidades().map((c) => c.sigla))].sort());
+  readonly cidadesDaUf = computed(() => this.cidades().filter((c) => c.sigla === this.uf()));
+
   readonly form = this.fb.nonNullable.group({
     idCidade: this.fb.control<number | null>(null, Validators.required),
     codigoInterno: this.fb.control<string | null>(null),
@@ -82,13 +90,36 @@ export class LocalDadosStepComponent implements OnChanges, OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    this.carregarCidades();
     this.mapaDisponivel.set(await this.googleMaps.carregar());
   }
 
   ngOnChanges(): void {
     if (this.valorInicial) {
       this.form.patchValue(this.valorInicial);
+      this.sincronizarUf();
     }
+  }
+
+  carregarCidades(): void {
+    this.erroCidades.set(false);
+    this.lookups.cidadesCadastro().subscribe({
+      next: (cidades) => {
+        this.cidades.set(cidades);
+        this.sincronizarUf();
+      },
+      error: () => this.erroCidades.set(true),
+    });
+  }
+
+  aoMudarUf(event: Event): void {
+    this.uf.set((event.target as HTMLSelectElement).value);
+    this.form.controls.idCidade.setValue(null);
+  }
+
+  private sincronizarUf(): void {
+    const cidade = this.cidades().find((c) => c.id === this.form.value.idCidade);
+    if (cidade) this.uf.set(cidade.sigla);
   }
 
   get marcador(): google.maps.LatLngLiteral {
@@ -103,6 +134,7 @@ export class LocalDadosStepComponent implements OnChanges, OnInit {
       bairro: endereco.bairro ?? this.form.value.bairro,
       idCidade: endereco.cidadeId ?? this.form.value.idCidade,
     });
+    this.sincronizarUf();
   }
 
   /**
@@ -131,6 +163,7 @@ export class LocalDadosStepComponent implements OnChanges, OnInit {
         bairro: endereco.bairro,
         cidadeId: cidadeId ?? undefined,
       });
+      if (cidadeId == null) this.avisoCep.set('Selecione a cidade: não foi possível identificá-la pelo CEP.');
 
       await this.geocodificar(`${endereco.logradouro}, ${endereco.localidade} - ${endereco.uf}`);
     } catch {
@@ -152,7 +185,7 @@ export class LocalDadosStepComponent implements OnChanges, OnInit {
   private async resolverCidadeId(localidade: string, uf: string): Promise<number | null> {
     if (!localidade || !uf) return null;
     try {
-      const cidades = await firstValueFrom(this.lookups.cidades());
+      const cidades = await firstValueFrom(this.lookups.cidadesCadastro());
       const encontrada = cidades.find(
         (c) => c.nome.localeCompare(localidade, 'pt-BR', { sensitivity: 'base' }) === 0
           && c.sigla.localeCompare(uf, 'pt-BR', { sensitivity: 'base' }) === 0
@@ -182,7 +215,7 @@ export class LocalDadosStepComponent implements OnChanges, OnInit {
     if (this.salvando) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.element.nativeElement.querySelector<HTMLElement>('input.ng-invalid, textarea.ng-invalid')?.focus();
+      this.element.nativeElement.querySelector<HTMLElement>('select.ng-invalid, input.ng-invalid, textarea.ng-invalid')?.focus();
       return;
     }
     this.salvar.emit(this.form.getRawValue() as LocalDadosPayload);

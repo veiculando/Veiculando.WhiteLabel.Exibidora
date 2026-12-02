@@ -41,6 +41,11 @@ export class LookupsService {
     return this.get<CidadeLookup[]>('cidades');
   }
 
+  /** Todas as cidades, para o cadastro de local; `cidades()` só traz as que já têm local (VEI-SUP-66). */
+  cidadesCadastro(): Observable<CidadeLookup[]> {
+    return this.get<CidadeLookup[]>('cidades-cadastro');
+  }
+
   /**
    * `GET /api/wl/lookups/periodos` — sem `periodicidade`, devolve todos os
    * períodos ativos (comportamento antigo, preservado). Com `periodicidade`,
