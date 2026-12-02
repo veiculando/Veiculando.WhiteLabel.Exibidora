@@ -10,8 +10,29 @@
     </label>
 
     <label>
+      UF
+      <select [value]="uf()" (change)="aoMudarUf($event)" [disabled]="salvando">
+        <option value="">Selecione</option>
+        @for (sigla of ufs(); track sigla) {
+          <option [value]="sigla" [selected]="sigla === uf()">{{ sigla }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
       Cidade
-      <input type="number" formControlName="idCidade" required />
+      <select formControlName="idCidade" required>
+        <option [ngValue]="null">{{ uf() ? 'Selecione' : 'Selecione a UF primeiro' }}</option>
+        @for (cidade of cidadesDaUf(); track cidade.id) {
+          <option [ngValue]="cidade.id">{{ cidade.nome }}</option>
+        }
+      </select>
+      @if (erroCidades()) {
+        <span class="wl-campo__erro" role="alert">
+          Não foi possível carregar as cidades.
+          <button type="button" (click)="carregarCidades()">Tentar novamente</button>
+        </span>
+      }
       @if (form.controls.idCidade.touched && form.controls.idCidade.invalid) {
         <span class="wl-campo__erro" role="alert">Informe a cidade.</span>
       }
