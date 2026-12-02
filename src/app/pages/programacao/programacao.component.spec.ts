@@ -127,6 +127,16 @@ describe('ProgramacaoComponent', () => {
     expect(p1.fotoUrl).toBe('/api/wl/app/inventory/P1/photo');
   });
 
+  it('pinta o nome do cliente com o tom do status da celula (VEI-SUP-67)', () => {
+    const componente = criar([]);
+    expect(componente.tomDoStatus('Solicitada')).toBe('solicitado');
+    expect(componente.tomDoStatus('Reservada')).toBe('reservado');
+    expect(componente.tomDoStatus('Autorizada')).toBe('autorizado');
+    expect(componente.tomDoStatus('Faturado')).toBe('faturado');
+    expect(componente.tomDoStatus('Indisponivel')).toBe('indisponivel');
+    expect(componente.tomDoStatus('MidiaRecebida')).toBeNull();
+  });
+
   it('traduz o status cru do BFF para o rotulo oficial da legenda', () => {
     const componente = criar([]);
     expect(componente.rotuloStatus('Solicitada')).toBe('Solicitado');

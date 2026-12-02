@@ -20,7 +20,7 @@ import { AurumDropdownComponent, AurumDropdownOpcao } from '../../shared/aurum/a
 import { AurumFilterFieldComponent } from '../../shared/aurum/aurum-filter-field.component';
 import { AurumLegendItemComponent } from '../../shared/aurum/aurum-legend-item.component';
 import { AurumPageHeaderComponent } from '../../shared/aurum/aurum-page-header.component';
-import { AurumPeriodCellComponent } from '../../shared/aurum/aurum-period-cell.component';
+import { AurumPeriodCellComponent, tomDoStatusProgramacao } from '../../shared/aurum/aurum-period-cell.component';
 import { AurumTextInputComponent } from '../../shared/aurum/aurum-text-input.component';
 import {
   AurumTableCellComponent,
@@ -190,7 +190,7 @@ const TODOS = '';
                     @if (linha.statusPorPeriodo.get(periodo.id); as statusCru) {
                       <aurum-period-cell [status]="rotuloStatus(statusCru)" [atual]="periodoAtual(periodo.id)" />
                       @if (linha.clientePorPeriodo.get(periodo.id); as cliente) {
-                        <span class="pg-cliente" [title]="cliente">{{ cliente }}</span>
+                        <span class="pg-cliente" [attr.data-tom]="tomDoStatus(statusCru)" [title]="cliente">{{ cliente }}</span>
                       }
                     } @else {
                       <span class="vazio">—</span>
@@ -342,6 +342,16 @@ const TODOS = '';
         text-overflow: ellipsis;
         white-space: nowrap;
       }
+      /* Cor do status escurecida: o tom puro não tem contraste em texto pequeno (VEI-SUP-67). */
+      .pg-cliente[data-tom] {
+        color: color-mix(in srgb, var(--tom) 60%, black);
+        font-weight: 600;
+      }
+      .pg-cliente[data-tom='solicitado'] { --tom: var(--tone-solid-orange); }
+      .pg-cliente[data-tom='reservado'] { --tom: var(--tone-solid-blue); }
+      .pg-cliente[data-tom='autorizado'] { --tom: var(--tone-solid-purple); }
+      .pg-cliente[data-tom='faturado'] { --tom: var(--tone-solid-green); }
+      .pg-cliente[data-tom='indisponivel'] { --tom: var(--tone-solid-gray); }
       .pg-foto img {
         width: 24px;
         height: 24px;
@@ -548,6 +558,11 @@ export class ProgramacaoComponent implements OnInit {
 
   rotuloStatus(statusCru: string): string {
     return STATUS_PECA_PERIODO_ROTULOS[statusCru] || statusCru;
+  }
+
+  /** Tom do nome do cliente: o mesmo da pílula de status da célula (VEI-SUP-67). */
+  tomDoStatus(statusCru: string): string | null {
+    return tomDoStatusProgramacao(this.rotuloStatus(statusCru));
   }
 
   periodoAtual(periodoId: number): boolean {
