@@ -64,7 +64,7 @@ describe('OrdemServicoDetalheComponent', () => {
       criadaPor: 'Operador X',
       dataCadastro: '2026-08-10T09:20:00',
       pecas: [
-        { codigo: 'PC-1', localCodigo: 'L-1', localDescricao: 'Rua A, 100', cidade: 'Bertioga', dataColagem: null, statusColagem: 'Pendente' },
+        { idPeca: 11, codigo: 'PC-1', fotografada: false, localCodigo: 'L-1', localDescricao: 'Rua A, 100', cidade: 'Bertioga', dataColagem: null, statusColagem: 'Pendente' },
       ],
       historico: [{ evento: 'OS gerada com 3 peças selecionadas', dataHora: '2026-08-10T09:20:00', usuario: 'Operador X' }],
     };
@@ -158,5 +158,34 @@ describe('OrdemServicoDetalheComponent', () => {
 
     expect(fixture.componentInstance.erroPlanilha).toBeTruthy();
     expect(fixture.componentInstance.baixando).toBe(false);
+  });
+
+  it('envia a foto da galeria por peça e mostra "Enviada" sem concluir a OS inteira (VEI-SUP-32)', () => {
+    configurar();
+    const fixture = TestBed.createComponent(OrdemServicoDetalheComponent);
+    fixture.detectChanges();
+    const detalhe = detalhePadrao();
+    detalhe.status = 'AguardandoFoto';
+    detalhe.idColador = null as unknown as number;
+    detalhe.pecas.push({ ...detalhe.pecas[0], idPeca: 12, codigo: 'PC-2' });
+    httpMock.expectOne(`${base}/42`).flush(detalhe);
+    httpMock.expectOne(`${base}/operadores`).flush([]);
+    fixture.detectChanges();
+
+    const campos = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[type="file"]');
+    expect(campos.length).toBe(2);
+    const arquivo = new File(['x'], 'foto.jpg', { type: 'image/jpeg' });
+    Object.defineProperty(campos[0], 'files', { value: [arquivo] });
+    campos[0].dispatchEvent(new Event('change'));
+
+    const req = httpMock.expectOne(`${base}/42/pecas/11/foto-galeria`);
+    expect(req.request.method).toBe('POST');
+    expect((req.request.body as FormData).get('foto')).toBe(arquivo);
+    req.flush({ status: 'FotoEmAndamento' });
+    fixture.detectChanges();
+
+    const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(texto).toContain('Enviada');
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('input[type="file"]').length).toBe(1);
   });
 });
