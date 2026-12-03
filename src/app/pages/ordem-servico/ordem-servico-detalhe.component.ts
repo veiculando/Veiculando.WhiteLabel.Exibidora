@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { mensagemDeErro } from '../../core/http/api-error';
-import { OperadorCampo, OsDetalhe, STATUS_OS_ROTULOS } from '../../core/models/wl.models';
+import { OperadorCampo, OsDetalhe, OsPecaIncluida, STATUS_OS_ROTULOS } from '../../core/models/wl.models';
 import { OrdemServicoService } from '../../core/services/ordem-servico.service';
 import { AurumButtonComponent } from '../../shared/aurum/aurum-button.component';
 import { AurumDropdownComponent, AurumDropdownOpcao } from '../../shared/aurum/aurum-dropdown.component';
@@ -115,9 +115,6 @@ import {
           </label>
           <aurum-button tamanho="sm" [desabilitado]="salvando" (click)="salvarAtribuicao()">{{ salvando ? 'Salvando…' : 'Salvar atribuição' }}</aurum-button>
           <aurum-button tamanho="sm" variante="outline" [desabilitado]="!podeBaixarColagem()" (click)="baixarColagem()">Marcar colagem</aurum-button>
-          <label>Foto da galeria
-            <input type="file" accept="image/*" [disabled]="!podeEnviarFoto()" (change)="enviarFoto($event)" />
-          </label>
         </div>
       </section>
 
@@ -136,6 +133,7 @@ import {
                 <th aurumTableHeaderCell>Cidade</th>
                 <th aurumTableHeaderCell>Data de colagem</th>
                 <th aurumTableHeaderCell>Status da colagem</th>
+                <th aurumTableHeaderCell>Foto</th>
               </tr>
             </thead>
             <tbody>
@@ -147,6 +145,18 @@ import {
                   <td aurumTableCell>{{ peca.cidade || '—' }}</td>
                   <td aurumTableCell>{{ peca.dataColagem || '—' }}</td>
                   <td aurumTableCell><aurum-status-pill [rotulo]="peca.statusColagem" [tom]="peca.statusColagem === 'Concluída' || peca.statusColagem === 'Concluida' ? 'solido-verde' : 'solido-laranja'" /></td>
+                  <td aurumTableCell>
+                    @if (peca.fotografada) {
+                      <aurum-status-pill rotulo="Enviada" tom="solido-verde" />
+                    } @else if (podeEnviarFoto()) {
+                      <label class="od-foto-galeria">{{ enviandoPeca === peca.idPeca ? 'Enviando…' : 'Enviar da galeria' }}
+                        <input type="file" accept="image/jpeg,image/png" [disabled]="enviandoPeca !== null"
+                          [attr.aria-label]="'Foto da galeria da peça ' + peca.codigo" (change)="enviarFoto(peca, $event)" />
+                      </label>
+                    } @else {
+                      —
+                    }
+                  </td>
                 </tr>
               }
             </tbody>
@@ -290,7 +300,7 @@ export class OrdemServicoDetalheComponent implements OnInit {
 
   podeEnviarFoto(): boolean {
     const os = this.detalhe;
-    return !!os && os.idFiscal == null && os.status === 'AguardandoFoto';
+    return !!os && os.idFiscal == null && (os.status === 'AguardandoFoto' || os.status === 'FotoEmAndamento');
   }
 
   baixarColagem(): void {
@@ -301,12 +311,25 @@ export class OrdemServicoDetalheComponent implements OnInit {
     });
   }
 
-  enviarFoto(evento: Event): void {
-    const arquivo = (evento.target as HTMLInputElement).files?.[0];
-    if (!arquivo || !this.detalhe || !this.podeEnviarFoto()) return;
-    this.service.fotoGaleria(this.detalhe.id, arquivo).subscribe({
-      next: (res) => { if (this.detalhe) this.detalhe.status = res.status; },
-      error: (erro: unknown) => { this.erro = mensagemDeErro(erro, 'Não foi possível enviar a foto.'); },
+  enviandoPeca: number | null = null;
+
+  enviarFoto(peca: OsPecaIncluida, evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    const arquivo = campo.files?.[0];
+    if (!arquivo || !this.detalhe || !this.podeEnviarFoto() || this.enviandoPeca !== null) return;
+    this.enviandoPeca = peca.idPeca;
+    this.erro = null;
+    this.service.fotoGaleria(this.detalhe.id, peca.idPeca, arquivo).subscribe({
+      next: (res) => {
+        this.enviandoPeca = null;
+        peca.fotografada = true;
+        if (this.detalhe) this.detalhe.status = res.status;
+      },
+      error: (erro: unknown) => {
+        this.enviandoPeca = null;
+        campo.value = '';
+        this.erro = mensagemDeErro(erro, 'Não foi possível enviar a foto.');
+      },
     });
   }
 

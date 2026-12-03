@@ -67,10 +67,11 @@ export class OrdemServicoService {
     return this.http.post<{ status: string }>(`${this.base}/${id}/baixa-colagem`, {});
   }
 
-  fotoGaleria(id: number, foto: File): Observable<{ status: string }> {
+  /** VEI-SUP-32: uma foto por peça; o BFF grava o checking da peça e devolve o status da OS. */
+  fotoGaleria(id: number, idPeca: number, foto: File): Observable<{ status: string }> {
     const corpo = new FormData();
     corpo.append('foto', foto);
-    return this.http.post<{ status: string }>(`${this.base}/${id}/foto-galeria`, corpo);
+    return this.http.post<{ status: string }>(`${this.base}/${id}/pecas/${idPeca}/foto-galeria`, corpo);
   }
 
   pdf(id: number): Observable<Blob> {

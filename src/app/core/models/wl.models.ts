@@ -853,7 +853,10 @@ export interface OsCriadaResultado {
 
 /** Linha da tabela "Peças incluídas nesta OS" (`198:546`), como `OrdensServicoController.MontarPecasDto` projeta. `dataColagem`/`statusColagem` são sempre `null`/"Pendente" nesta sprint. Sem `bairro`/`campanhaAtual`: o BFF não os projeta neste endpoint — a UI mostra "—". `localDescricao` é o que mais se aproxima de um endereço textual disponível. */
 export interface OsPecaIncluida {
+  idPeca: number;
   codigo: string;
+  /** VEI-SUP-32: a peça já tem a foto de checking desta OS (campo ou galeria). */
+  fotografada: boolean;
   localCodigo: string | null;
   localDescricao: string | null;
   cidade: string | null;
