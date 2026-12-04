@@ -114,7 +114,7 @@ describe('SidebarComponent', () => {
   // apaga-lo sem ela. So o lado "some" passaria com o item nunca renderizando.
   // Separados porque configurar() reconfigura o TestBed, o que nao pode acontecer
   // depois de um fixture ja criado no mesmo teste.
-  const ITENS_DO_PLANO_3 = ['Agências', 'Análises KYC', 'Campanhas', 'Prospecção'];
+  const ITENS_DO_PLANO_3 = ['Agências', 'Cadastros do App', 'Campanhas', 'Prospecção'];
 
   it('os itens do plano 3 aparecem quando a permissao existe', () => {
     configurar(['ClienteGerenciar', 'PedidoCriar']);
@@ -189,7 +189,7 @@ describe('SidebarComponent', () => {
       '/dashboard', '/locais', '/programacao', '/checking', '/pedidos-reserva',
       '/pedidos-insercao', '/usuarios', '/usuarios-operadores',
       // Entregues pelo plano 3.
-      '/agencias', '/kyc', '/prospeccao', '/campanhas', '/configuracoes/cadastro-acesso',
+      '/agencias', '/kyc/app', '/prospeccao', '/campanhas', '/configuracoes/cadastro-acesso',
       // Entregues pelo plano 5.
       '/pecas/valores', '/relatorios',
       // Entregues pelo plano 4.
@@ -201,11 +201,19 @@ describe('SidebarComponent', () => {
     }
   });
 
-  it('Agências e Análises KYC ficam no grupo Cadastros (Figma 421:28546)', () => {
+  it('VEI-SUP-30: Análises KYC (tela antiga) não aparece no menu', () => {
+    configurar(['ClienteGerenciar']);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).not.toContain('Análises KYC');
+    expect(el.querySelector('a[href="/kyc"]')).toBeNull();
+  });
+
+  it('Agências e Cadastros do App ficam no grupo Cadastros (Figma 421:28546)', () => {
     configurar(['ClienteGerenciar']);
     fixture.detectChanges();
     expect(textoGrupos()).toEqual(['Cadastros', 'Comercial']);
-    const secao = (fixture.nativeElement as HTMLElement).querySelector('a[href="/kyc"]')?.closest('.nav-section');
+    const secao = (fixture.nativeElement as HTMLElement).querySelector('a[href="/kyc/app"]')?.closest('.nav-section');
     expect(secao?.querySelector('.section-title')?.textContent?.trim()).toBe('Cadastros');
   });
 
@@ -234,7 +242,7 @@ describe('SidebarComponent', () => {
       .map((a) => a.getAttribute('href'))
       .filter((h) => !h?.startsWith('/marketing'));
     expect(hrefs).toEqual([
-      '/dashboard', '/locais', '/pecas/valores', '/agencias', '/kyc', '/kyc/app', '/prospeccao', '/campanhas',
+      '/dashboard', '/locais', '/pecas/valores', '/agencias', '/kyc/app', '/prospeccao', '/campanhas',
       '/pedidos-reserva', '/pedidos-insercao', '/programacao', '/checkout', '/ordens-servico', '/relatorios',
       '/configuracoes/cadastro-acesso', '/usuarios', '/usuarios-operadores',
     ]);
@@ -308,12 +316,14 @@ describe('SidebarComponent', () => {
       expect(await abrir('/kyc/app')).toEqual(['Cadastros do App']);
     });
 
-    it('/kyc acende só Análises KYC', async () => {
-      expect(await abrir('/kyc')).toEqual(['Análises KYC']);
+    // VEI-SUP-30: /kyc (onboarding antigo) saiu do menu; a rota segue acessível
+    // pela URL, mas nenhum item acende (nem o Cadastros do App).
+    it('/kyc não acende nenhum item', async () => {
+      expect(await abrir('/kyc')).toEqual([]);
     });
 
-    it('/kyc/123 (detalhe) mantém só Análises KYC ativo', async () => {
-      expect(await abrir('/kyc/123')).toEqual(['Análises KYC']);
+    it('/kyc/123 (detalhe) não acende nenhum item', async () => {
+      expect(await abrir('/kyc/123')).toEqual([]);
     });
 
     it('query string não atrapalha: /kyc/app?pagina=2 acende só Cadastros do App', async () => {
