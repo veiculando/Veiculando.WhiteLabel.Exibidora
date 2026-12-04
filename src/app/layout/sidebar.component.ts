@@ -63,7 +63,8 @@ const GRUPOS: GrupoNav[] = [
     icone: 'cadastros',
     itens: [
       { rotulo: 'Agências', rota: '/agencias', icone: 'agencias', permissao: 'ClienteGerenciar' },
-      { rotulo: 'Análises KYC', rota: '/kyc', icone: 'kyc', permissao: 'ClienteGerenciar' },
+      // VEI-SUP-30: "Análises KYC" (/kyc, onboarding antigo) saiu do menu por decisão do
+      // cliente; a rota e a tela continuam no código, só ocultas.
       { rotulo: 'Cadastros do App', rota: '/kyc/app', icone: 'kyc', permissao: 'ClienteGerenciar' },
     ],
   },

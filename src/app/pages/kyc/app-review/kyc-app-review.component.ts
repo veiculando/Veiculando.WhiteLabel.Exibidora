@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { CarteiraReviewComponent } from './carteira-review.component';
 import { RepresentacaoReviewComponent } from './representacao-review.component';
 import { AppKycDetail, AppKycQueueItem, KycAppReviewService } from '../../../core/services/kyc-app-review.service';
@@ -10,10 +9,10 @@ const statuses = ['Rascunho', 'Pendente', 'Em análise', 'Ajustes solicitados', 
 
 @Component({
   selector: 'app-kyc-app-review',
-  imports: [CarteiraReviewComponent, RepresentacaoReviewComponent, DatePipe, FormsModule, RouterLink],
+  imports: [CarteiraReviewComponent, RepresentacaoReviewComponent, DatePipe, FormsModule],
   changeDetection: ChangeDetectionStrategy.Default,
   template: `
-    <header class="review-head"><div><h1>Cadastros do App</h1><p>Confira os dados e documentos antes de liberar a compra.</p></div><a routerLink="/kyc">Análises tradicionais</a></header>
+    <header class="review-head"><div><h1>Cadastros do App</h1><p>Confira os dados e documentos antes de liberar a compra.</p></div></header>
     <div class="tabs" role="tablist" aria-label="Origem do cadastro">
       <button type="button" role="tab" [attr.aria-selected]="aba==='app'" [class.active]="aba==='app'" (click)="aba='app'">Cadastros do App</button>
       <button type="button" role="tab" [attr.aria-selected]="aba==='carteira'" [class.active]="aba==='carteira'" (click)="aba='carteira'">Clientes das vendedoras</button>
