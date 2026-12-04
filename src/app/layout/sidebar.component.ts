@@ -556,8 +556,8 @@ export class SidebarComponent {
   }
 
   /**
-   * Só o item de rota mais longa que casa com a URL fica ativo: /kyc/app não
-   * acende Análises KYC, mas /kyc/123 (detalhe) continua acendendo.
+   * Só o item de rota mais longa que casa com a URL fica ativo. /kyc e /kyc/123
+   * (tela antiga, fora do menu desde o VEI-SUP-30) não acendem nenhum item.
    */
   ativo(rota: string): boolean {
     return this.rotaAtiva() === rota;
