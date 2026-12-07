@@ -172,7 +172,9 @@ const TODOS = '';
                 <td aurumTableCell>
                   <span
                     class="pg-foto"
-                    [title]="'Código: ' + linha.pecaCodigo + ' · Cód. interno: ' + (linha.pecaCodigoInterno || '—')"
+                    [title]="linha.fotoUrl ? '' : 'Código: ' + linha.pecaCodigo + ' · Cód. interno: ' + (linha.pecaCodigoInterno || '—')"
+                    (mouseenter)="mostrarZoom($event, linha)"
+                    (mouseleave)="zoom = null"
                   >
                     @if (linha.fotoUrl) {
                       <img [src]="linha.fotoUrl" [alt]="'Foto da peça ' + linha.pecaCodigo" (error)="linha.fotoUrl = null" />
@@ -202,6 +204,14 @@ const TODOS = '';
           </tbody>
         </table>
       </div>
+
+      <!-- VEI-RD-186: foto ampliada no hover, fora da grade (que tem overflow e cortaria). -->
+      @if (zoom; as z) {
+        <figure class="pg-zoom" [style.top.px]="z.top" [style.left.px]="z.left" aria-hidden="true">
+          <img [src]="z.url" alt="" />
+          <figcaption>{{ z.codigo }}@if (z.interno) { · {{ z.interno }} }</figcaption>
+        </figure>
+      }
 
       <app-paginador
         [page]="page"
@@ -333,6 +343,33 @@ const TODOS = '';
       .pg-foto {
         display: inline-flex;
       }
+      .pg-foto:has(img) {
+        cursor: zoom-in;
+      }
+      .pg-zoom {
+        position: fixed;
+        z-index: 1000;
+        margin: 0;
+        padding: 6px;
+        background: var(--white);
+        border: 1px solid var(--line-subtle);
+        border-radius: 12px;
+        box-shadow: 0 12px 32px color-mix(in srgb, var(--shadow-tint) 25%, transparent);
+        pointer-events: none;
+      }
+      .pg-zoom img {
+        display: block;
+        width: 320px;
+        height: 240px;
+        object-fit: cover;
+        border-radius: 8px;
+      }
+      .pg-zoom figcaption {
+        padding: 6px 2px 0;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--charcoal);
+      }
       .pg-cliente {
         display: block;
         max-width: 180px;
@@ -411,6 +448,21 @@ export class ProgramacaoComponent implements OnInit {
   anunciante = '';
 
   linhas: LinhaGrade[] = [];
+
+  /** Foto ampliada no hover (VEI-RD-186), como na Programação da exibidora do Core. */
+  zoom: { url: string; codigo: string; interno: string | null; top: number; left: number } | null = null;
+
+  mostrarZoom(evento: MouseEvent, linha: LinhaGrade): void {
+    if (!linha.fotoUrl) return;
+    const r = (evento.currentTarget as HTMLElement).getBoundingClientRect();
+    const largura = 334;
+    const altura = 280;
+    const margem = 8;
+    let left = r.right + margem;
+    if (left + largura > window.innerWidth) left = Math.max(margem, r.left - largura - margem);
+    const top = Math.min(Math.max(margem, r.top + r.height / 2 - altura / 2), window.innerHeight - altura - margem);
+    this.zoom = { url: linha.fotoUrl, codigo: linha.pecaCodigo, interno: linha.pecaCodigoInterno, top, left };
+  }
   colunas: { id: number; nome: string }[] = [];
 
   carregando = false;
