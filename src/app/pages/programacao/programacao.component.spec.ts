@@ -143,7 +143,9 @@ describe('ProgramacaoComponent', () => {
     expect(componente.zoom?.interno).toBe('37');
     expect(componente.zoom?.left).toBe(52);
 
-    componente.zoom = null;
+    componente.fecharZoomAoRolar();
+    expect(componente.zoom).toBeNull();
+
     componente.mostrarZoom(evento, componente.linhas[1]);
     expect(componente.zoom).toBeNull();
   });

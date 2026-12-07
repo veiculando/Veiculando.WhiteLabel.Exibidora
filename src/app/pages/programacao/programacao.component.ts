@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PaginadorComponent } from '../../shared/paginador.component';
 import { mensagemDeErro } from '../../core/http/api-error';
@@ -147,7 +147,7 @@ const TODOS = '';
     }
 
     @if (linhas.length > 0) {
-      <div class="pg-grade">
+      <div class="pg-grade" (scroll)="zoom = null">
         <table aurumTable>
           <thead>
             <tr aurumTableRow>
@@ -451,6 +451,14 @@ export class ProgramacaoComponent implements OnInit {
 
   /** Foto ampliada no hover (VEI-RD-186), como na Programação da exibidora do Core. */
   zoom: { url: string; codigo: string; interno: string | null; top: number; left: number } | null = null;
+
+  // A foto ampliada é position: fixed; ao rolar a página ou a grade, ela sairia
+  // de perto da miniatura. Fecha e reabre no próximo hover.
+  @HostListener('window:scroll')
+  @HostListener('window:wheel')
+  fecharZoomAoRolar(): void {
+    if (this.zoom) this.zoom = null;
+  }
 
   mostrarZoom(evento: MouseEvent, linha: LinhaGrade): void {
     if (!linha.fotoUrl) return;
