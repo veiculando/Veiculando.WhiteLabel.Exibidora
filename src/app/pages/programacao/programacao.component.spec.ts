@@ -127,6 +127,29 @@ describe('ProgramacaoComponent', () => {
     expect(p1.fotoUrl).toBe('/api/wl/app/inventory/P1/photo');
   });
 
+  it('amplia a foto do local no hover, ao lado da miniatura (VEI-RD-186)', () => {
+    const componente = criar([
+      { pecaId: 1, pecaCodigo: 'P1', localCodigo: 'L1', periodoId: 10, periodoNome: 'Bi-1', status: 'Reservada',
+        pecaCodigoInterno: '37', fotoUrl: '/api/wl/app/inventory/P1/photo' },
+      { pecaId: 2, pecaCodigo: 'P2', localCodigo: 'L2', periodoId: 10, periodoNome: 'Bi-1', status: 'Disponivel' },
+    ]);
+    const alvo = document.createElement('span');
+    alvo.getBoundingClientRect = () => ({ top: 100, left: 20, right: 44, bottom: 124, width: 24, height: 24 }) as DOMRect;
+    const evento = { currentTarget: alvo } as unknown as MouseEvent;
+
+    componente.mostrarZoom(evento, componente.linhas[0]);
+    expect(componente.zoom?.url).toBe('/api/wl/app/inventory/P1/photo');
+    expect(componente.zoom?.codigo).toBe('P1');
+    expect(componente.zoom?.interno).toBe('37');
+    expect(componente.zoom?.left).toBe(52);
+
+    componente.fecharZoomAoRolar();
+    expect(componente.zoom).toBeNull();
+
+    componente.mostrarZoom(evento, componente.linhas[1]);
+    expect(componente.zoom).toBeNull();
+  });
+
   it('pinta o nome do cliente com o tom do status da celula (VEI-SUP-67)', () => {
     const componente = criar([]);
     expect(componente.tomDoStatus('Solicitada')).toBe('solicitado');
