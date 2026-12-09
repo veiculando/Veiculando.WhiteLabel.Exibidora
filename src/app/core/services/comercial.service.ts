@@ -55,7 +55,10 @@ export class AgenciasService {
   }
 
   /** Condições comerciais: bonificação por volume e observações. */
-  atualizar(id: number, dto: { bonificacaoVolume: number; observacoesAfiliada: string }): Observable<unknown> {
+  atualizar(
+    id: number,
+    dto: { bonificacaoVolume: number; observacoesAfiliada: string; emailComercial?: string; emailFinanceiro?: string },
+  ): Observable<unknown> {
     return this.http.put(`${this.base}/${id}`, dto);
   }
 

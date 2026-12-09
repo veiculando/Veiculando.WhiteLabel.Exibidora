@@ -123,10 +123,10 @@ export const CHAVES = {
   pagina: chaves<Pagina<unknown>>({ itens: true, page: true, pageSize: true, total: true, totalPaginas: true }),
   agenciaListItem: chaves<AgenciaListItem>({
     id: true, nome: true, razaoSocial: true, cnpj: true, cidade: true, uf: true,
-    email: true, telefone: true, status: true, campanhas: true,
+    email: true, emailComercial: true, emailFinanceiro: true, telefone: true, status: true, campanhas: true,
   }),
   agenciaDetalhe: chaves<AgenciaDetalhe>({
-    id: true, nome: true, razaoSocial: true, cnpj: true, cidade: true, uf: true, email: true,
+    id: true, nome: true, razaoSocial: true, cnpj: true, cidade: true, uf: true, email: true, emailComercial: true, emailFinanceiro: true,
     telefone: true, status: true, site: true, inscricaoEstadual: true, inscricaoMunicipal: true,
     logoUrl: true, bonificacaoVolume: true, observacoesAfiliada: true, dataVinculo: true,
     vendaDireta: true, anunciantesVinculados: true,

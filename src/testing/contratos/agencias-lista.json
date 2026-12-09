@@ -8,6 +8,8 @@
       "cidade": null,
       "uf": null,
       "email": "contato1@exemplo.invalid",
+      "emailComercial": "contato1@exemplo.invalid",
+      "emailFinanceiro": null,
       "telefone": null,
       "status": 1,
       "campanhas": 0
@@ -20,6 +22,8 @@
       "cidade": null,
       "uf": null,
       "email": "contato2@exemplo.invalid",
+      "emailComercial": "contato2@exemplo.invalid",
+      "emailFinanceiro": null,
       "telefone": null,
       "status": 1,
       "campanhas": 0
@@ -32,6 +36,8 @@
       "cidade": "Sao Paulo",
       "uf": "SP",
       "email": "contato3@exemplo.invalid",
+      "emailComercial": "contato3@exemplo.invalid",
+      "emailFinanceiro": null,
       "telefone": "1100000000",
       "status": 1,
       "campanhas": 1
@@ -44,6 +50,8 @@
       "cidade": null,
       "uf": null,
       "email": "contato4@exemplo.invalid",
+      "emailComercial": "contato4@exemplo.invalid",
+      "emailFinanceiro": null,
       "telefone": null,
       "status": 1,
       "campanhas": 0
@@ -56,6 +64,8 @@
       "cidade": "Campinas",
       "uf": "SP",
       "email": "contato5@exemplo.invalid",
+      "emailComercial": "contato5@exemplo.invalid",
+      "emailFinanceiro": null,
       "telefone": "1100000000",
       "status": 0,
       "campanhas": 0

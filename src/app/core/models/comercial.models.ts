@@ -28,6 +28,9 @@ export interface AgenciaListItem {
   cidade: string;
   uf: string;
   email: string;
+  /** VEI-RD-184: por exibidora (vínculo). Sem valor próprio, vem o e-mail da agência. */
+  emailComercial?: string | null;
+  emailFinanceiro?: string | null;
   telefone: string;
   status: StatusVinculo;
   /** Contagem agregada no servidor — nunca somada no navegador. */
@@ -79,6 +82,7 @@ export interface AgenciaForm {
   uf: string;
   telefone: string;
   email: string;
+  emailFinanceiro?: string;
   site: string;
   logradouro: string;
   numero: string;

@@ -7,6 +7,8 @@
   "uf": "SP",
   "telefone": "1100000000",
   "email": "contato1@exemplo.invalid",
+  "emailComercial": "contato1@exemplo.invalid",
+  "emailFinanceiro": null,
   "site": null,
   "inscricaoEstadual": null,
   "inscricaoMunicipal": null,
