@@ -213,12 +213,22 @@ describe('AgenciasComponent — VEI-RD-79', () => {
       expect(texto()).toContain('Editar Ímpar Propaganda');
       expect(fixture.componentInstance.edicao?.bonificacaoPercentual).toBe(5);
 
+      // VEI-RD-184: sem e-mail no vínculo, o comercial abre com o e-mail da agência.
+      expect(fixture.componentInstance.edicao?.emailComercial).toBe('contato@impar.com.br');
+      expect(fixture.componentInstance.edicao?.emailFinanceiro).toBe('');
+
       fixture.componentInstance.edicao!.bonificacaoPercentual = 8;
+      fixture.componentInstance.edicao!.emailFinanceiro = 'financeiro@impar.com.br';
       botao(fixture, 'Salvar').click();
       const put = http.expectOne(`${base}/1`);
       expect(put.request.method).toBe('PUT');
       // O Core guarda fração (0 a 0,5): 8% vira 0,08.
-      expect(put.request.body).toEqual({ bonificacaoVolume: 0.08, observacoesAfiliada: 'Paga em 30 dias' });
+      expect(put.request.body).toEqual({
+        bonificacaoVolume: 0.08,
+        observacoesAfiliada: 'Paga em 30 dias',
+        emailComercial: 'contato@impar.com.br',
+        emailFinanceiro: 'financeiro@impar.com.br',
+      });
       put.flush({});
       http.expectOne((r) => r.url === base).flush(pagina([impar]));
       fixture.detectChanges();

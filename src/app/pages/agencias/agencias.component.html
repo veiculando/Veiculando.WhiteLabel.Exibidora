@@ -71,7 +71,8 @@
               <span class="agencias__contato">
                 <span>CNPJ: <strong>{{ agencia.cnpj }}</strong></span>
                 @if (agencia.cidade) { <span>{{ agencia.cidade }}{{ agencia.uf ? '/' + agencia.uf : '' }}</span> }
-                <span>{{ agencia.email }}</span>
+                <span>Comercial: {{ agencia.emailComercial || agencia.email }}</span>
+                @if (agencia.emailFinanceiro) { <span>Financeiro: {{ agencia.emailFinanceiro }}</span> }
                 <span>{{ agencia.telefone }}</span>
               </span>
             </td>
@@ -105,7 +106,8 @@
         <div class="agencias__info">
           <span><span class="aurum-ico" style="--ico: url(/assets/aurum/icon-escudo.svg)"></span> CNPJ: <strong>{{ agencia.cnpj }}</strong></span>
           @if (agencia.cidade) { <span><span class="aurum-ico" style="--ico: url(/assets/aurum/icon-locais.svg)"></span> {{ agencia.cidade }}{{ agencia.uf ? '/' + agencia.uf : '' }}</span> }
-          <span><span class="aurum-ico" style="--ico: url(/assets/aurum/icon-pedidos-insercao.svg)"></span> {{ agencia.email }}</span>
+          <span><span class="aurum-ico" style="--ico: url(/assets/aurum/icon-pedidos-insercao.svg)"></span> Comercial: {{ agencia.emailComercial || agencia.email }}</span>
+          @if (agencia.emailFinanceiro) { <span><span class="aurum-ico" style="--ico: url(/assets/aurum/icon-pedidos-insercao.svg)"></span> Financeiro: {{ agencia.emailFinanceiro }}</span> }
           <span><span class="aurum-ico" style="--ico: url(/assets/aurum/icon-usuarios.svg)"></span> {{ agencia.telefone }}</span>
         </div>
         <div class="agencias__card-rodape">
@@ -156,7 +158,8 @@
         <label>Razão social *<input type="text" [(ngModel)]="form.razaoSocial" placeholder="Razão social completa" /></label>
         <label>Nome fantasia *<input type="text" [(ngModel)]="form.nome" placeholder="Nome de exibição" /></label>
         <label>Telefone *<input type="text" [(ngModel)]="form.telefone" placeholder="(12) 99999-0000" /></label>
-        <label>E-mail de contato *<input type="email" [(ngModel)]="form.email" placeholder="midia@agencia.com.br" /></label>
+        <label>E-mail comercial *<input type="email" [(ngModel)]="form.email" placeholder="midia@agencia.com.br" /></label>
+        <label>E-mail financeiro<input type="email" [(ngModel)]="form.emailFinanceiro" placeholder="financeiro@agencia.com.br" /></label>
         <label>Site<input type="text" [(ngModel)]="form.site" /></label>
         <label>Logradouro<input type="text" [(ngModel)]="form.logradouro" /></label>
         <label>Número<input type="text" [(ngModel)]="form.numero" /></label>
@@ -194,6 +197,8 @@
     <div class="agencias__form aurum-form">
       <fieldset>
         <label>Bonificação por volume (%)<input type="number" min="0" max="50" step="1" [(ngModel)]="edicao.bonificacaoPercentual" /></label>
+        <label>E-mail comercial<input type="email" [(ngModel)]="edicao.emailComercial" placeholder="midia@agencia.com.br" /></label>
+        <label>E-mail financeiro<input type="email" [(ngModel)]="edicao.emailFinanceiro" placeholder="financeiro@agencia.com.br" /></label>
         <!-- VEI-SUP-57f: o Core não grava Observações da agência; campo fora até o Roadmap decidir. -->
       </fieldset>
     </div>

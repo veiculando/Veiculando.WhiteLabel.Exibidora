@@ -101,7 +101,14 @@ export class AgenciasComponent implements OnInit {
    * Edição das condições comerciais — os únicos campos que o BFF aceita no PUT.
    * A tela mostra a bonificação em PERCENTUAL; o Core guarda fração (0 a 0,5).
    */
-  edicao: { id: number; nome: string; bonificacaoPercentual: number; observacoesAfiliada: string } | null = null;
+  edicao: {
+    id: number;
+    nome: string;
+    bonificacaoPercentual: number;
+    observacoesAfiliada: string;
+    emailComercial: string;
+    emailFinanceiro: string;
+  } | null = null;
   edicaoErro = '';
 
   ngOnInit(): void {
@@ -256,6 +263,8 @@ export class AgenciasComponent implements OnInit {
           nome: d.nome,
           bonificacaoPercentual: Math.round((d.bonificacaoVolume ?? 0) * 10000) / 100,
           observacoesAfiliada: d.observacoesAfiliada ?? '',
+          emailComercial: d.emailComercial ?? d.email ?? '',
+          emailFinanceiro: d.emailFinanceiro ?? '',
         };
       },
       error: (resposta) => {
@@ -266,7 +275,7 @@ export class AgenciasComponent implements OnInit {
 
   salvarEdicao(): void {
     if (!this.edicao) return;
-    const { id, bonificacaoPercentual, observacoesAfiliada } = this.edicao;
+    const { id, bonificacaoPercentual, observacoesAfiliada, emailComercial, emailFinanceiro } = this.edicao;
     const percentual = Number(bonificacaoPercentual) || 0;
     if (percentual < 0 || percentual > 50) {
       this.edicaoErro = 'A bonificação por volume deve ficar entre 0% e 50%.';
@@ -279,7 +288,7 @@ export class AgenciasComponent implements OnInit {
       return;
     }
     const bonificacaoVolume = Math.round(percentual * 100) / 10000;
-    this.serv.atualizar(id, { bonificacaoVolume, observacoesAfiliada }).subscribe({
+    this.serv.atualizar(id, { bonificacaoVolume, observacoesAfiliada, emailComercial, emailFinanceiro }).subscribe({
       next: () => {
         this.fecharEdicao();
         this.carregar();
@@ -304,6 +313,7 @@ export class AgenciasComponent implements OnInit {
       uf: '',
       telefone: '',
       email: '',
+      emailFinanceiro: '',
       site: '',
       logradouro: '',
       numero: '',
