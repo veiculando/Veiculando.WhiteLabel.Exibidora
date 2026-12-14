@@ -18,7 +18,10 @@ const eventos: Record<string, string> = {
 
 export function formatarCnpj(digitos: string | null | undefined): string {
   const d = (digitos ?? '').replace(/\D/g, '');
-  return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : d;
+  if (d.length === 14) return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+  // VEI-SUP-78: cliente pessoa física vem com CPF.
+  if (d.length === 11) return 'CPF ' + d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
+  return d;
 }
 
 /**
@@ -129,7 +132,7 @@ export class CarteiraReviewComponent implements OnInit {
   rotulo(status: string) { return statusCarteira[status] ?? status; }
   evento(nome: string) { return eventos[nome] ?? nome; }
   cnpj(valor: string | null) { return formatarCnpj(valor); }
-  documentLabel(type: string) { return ({ corporate: 'Contrato social', representative: 'Documento do responsável' } as Record<string, string>)[type] ?? type; }
+  documentLabel(type: string) { return ({ corporate: 'Contrato social', representative: 'Documento do responsável / titular' } as Record<string, string>)[type] ?? type; }
   filtered() {
     const term = this.search.trim().toLowerCase();
     const digitos = term.replace(/\D/g, '');

@@ -48,6 +48,7 @@ describe('CarteiraReviewComponent — clientes das vendedoras (VEI-RD-157d)', ()
     expect(root().textContent).toContain('ana@aurum.com');
     expect(root().textContent).toContain('11.222.333/0001-81');
     expect(formatarCnpj('123')).toBe('123');
+    expect(formatarCnpj('52998224725')).toBe('CPF 529.982.247-25');
   });
 
   it('pede motivo para ajustes e mostra a recusa de autoanálise do BFF', () => {
