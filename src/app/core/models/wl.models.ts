@@ -487,6 +487,14 @@ export interface PedidoReservaItemDetalhe {
   pecaCodigo: string | null;
   localCodigo: string | null;
   status: string;
+  /** VEI-SUP-86: o que a exibidora está autorizando — ponto e período. */
+  suporte?: string | null;
+  endereco?: string | null;
+  bairro?: string | null;
+  referencia?: string | null;
+  cidade?: string | null;
+  periodo?: { codigo: string | null; dataInicio: string; dataFim: string } | null;
+  valorBruto?: number | null;
 }
 
 /**

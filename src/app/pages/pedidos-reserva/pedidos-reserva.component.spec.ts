@@ -261,4 +261,34 @@ describe('PedidosReservaComponent', () => {
     expect(componente.detalhe).toBeNull();
     expect(componente.resumoDecisoes).toEqual({ aceitos: 0, rejeitados: 0 });
   });
+
+  it('detalhe mostra endereço, localização e período de cada peça (VEI-SUP-86)', () => {
+    const fixture = TestBed.createComponent(PedidosReservaComponent);
+    const componente = fixture.componentInstance;
+    fixture.detectChanges();
+    httpMock.expectOne((r) => r.url === base).flush(pagina([pedido]));
+
+    componente.alternarDetalhe(componente.pedidos[0]);
+    httpMock.expectOne(`${base}/PR-7`).flush({
+      ...detalhe,
+      itens: [
+        {
+          id: 11, pecaCodigo: 'P1', localCodigo: 'L1', status: 'Solicitado',
+          suporte: 'Outdoor', endereco: 'Av. Brasil, 1500', bairro: 'Centro', cidade: 'Goiânia - GO',
+          referencia: 'Em frente ao posto',
+          periodo: { codigo: 'B-01', dataInicio: '2027-01-04T00:00:00', dataFim: '2027-01-17T00:00:00' },
+        },
+        { id: 12, pecaCodigo: 'P2', localCodigo: 'L1', status: 'Solicitado', bairro: null, cidade: null },
+      ],
+    });
+    fixture.detectChanges();
+
+    const texto = (document.body.textContent ?? '').replace(/\s+/g, ' ');
+    expect(texto).toContain('Av. Brasil, 1500');
+    expect(texto).toContain('Centro · Goiânia - GO');
+    expect(texto).toContain('Ref.: Em frente ao posto');
+    expect(texto).toContain('04/01/2027 a 17/01/2027');
+    expect(texto).toContain('Endereço não cadastrado');
+    expect(componente.localizacao(componente.detalhe!.itens[1])).toBeNull();
+  });
 });
