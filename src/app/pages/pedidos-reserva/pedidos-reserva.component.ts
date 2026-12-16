@@ -4,6 +4,7 @@ import { mensagemDeErro } from '../../core/http/api-error';
 import {
   PedidoReservaDetalhe,
   PedidoReservaItemDecisao,
+  PedidoReservaItemDetalhe,
   PedidoReservaListItem,
 } from '../../core/models/wl.models';
 import { TOM_STATUS_PEDIDO_RESERVA } from '../../core/models/wl.models';
@@ -161,9 +162,24 @@ import {
             @for (item of d.itens; track item) {
               <div class="pr-item">
                 <div class="pr-item__texto">
-                  <aurum-code>{{ item.pecaCodigo || '—' }}</aurum-code>
-                  <span>Local {{ item.localCodigo || '—' }}</span>
+                  <strong class="pr-item__endereco">{{ item.endereco || 'Endereço não cadastrado' }}</strong>
+                  @if (localizacao(item); as loc) {
+                    <span>{{ loc }}</span>
+                  }
+                  @if (item.referencia) {
+                    <span>Ref.: {{ item.referencia }}</span>
+                  }
+                  <span class="pr-item__codigos">
+                    <aurum-code>{{ item.pecaCodigo || '—' }}</aurum-code>
+                    Local {{ item.localCodigo || '—' }}@if (item.suporte) { · {{ item.suporte }}}
+                  </span>
                 </div>
+                @if (item.periodo; as p) {
+                  <div class="pr-item__periodo">
+                    <span>Período{{ p.codigo ? ' ' + p.codigo : '' }}</span>
+                    <strong>{{ p.dataInicio | date: 'dd/MM/yyyy' : 'UTC' }} a {{ p.dataFim | date: 'dd/MM/yyyy' : 'UTC' }}</strong>
+                  </div>
+                }
                 <aurum-status-pill [rotulo]="item.status" [tom]="tomStatus(item.status)" compacto />
                 <label class="decisao">
                   <input
@@ -268,6 +284,28 @@ import {
         gap: 4px;
         font-size: 0.78125rem;
         color: var(--on-surface);
+      }
+      .pr-item__endereco {
+        font-size: 0.8125rem;
+        color: var(--primary-dark);
+      }
+      .pr-item__codigos {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .pr-item__periodo {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        text-align: right;
+        white-space: nowrap;
+        font-size: 0.75rem;
+        color: var(--on-surface);
+      }
+      .pr-item__periodo strong {
+        font-size: 0.8125rem;
+        color: var(--primary-dark);
       }
       .decisao {
         display: inline-flex;
@@ -376,6 +414,12 @@ export class PedidosReservaComponent implements OnInit {
   /** Marca/desmarca a aceitacao de um item no detalhe aberto. */
   alternarItem(idItem: number): void {
     this.decisoes.set(idItem, !this.decisoes.get(idItem));
+  }
+
+  /** "Bairro · Cidade - UF", sem as partes que faltam. */
+  localizacao(item: PedidoReservaItemDetalhe): string | null {
+    const partes = [item.bairro, item.cidade].filter((p): p is string => !!p && p.trim() !== '');
+    return partes.length ? partes.join(' · ') : null;
   }
 
   aceitaItem(idItem: number): boolean {
