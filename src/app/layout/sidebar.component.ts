@@ -56,6 +56,7 @@ const GRUPOS: GrupoNav[] = [
     itens: [
       { rotulo: 'Locais', rota: '/locais', icone: 'locais', permissao: 'PecaGerenciar' },
       { rotulo: 'Valores de peças', rota: '/pecas/valores', icone: 'valores', permissao: 'PecaGerenciar' },
+      { rotulo: 'Tipos de Suporte e Formatos', rota: '/formatos', icone: 'valores', permissao: 'PecaGerenciar' },
     ],
   },
   {

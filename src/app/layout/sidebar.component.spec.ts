@@ -92,12 +92,13 @@ describe('SidebarComponent', () => {
     expect(dashboard?.closest('.nav-section')).toBeNull();
   });
 
-  it('item sem rota nunca aparece (Anunciantes, Tipos de Suporte)', () => {
+  // Tipos de Suporte ganhou rota em VEI-RD-35b (/formatos).
+  it('item sem rota nunca aparece (Anunciantes)', () => {
     configurar(['PecaGerenciar', 'CheckingGerenciar', 'ProgramacaoVisualizar', 'PedidoReservaGerenciar', 'PedidoInsercaoGerenciar', 'UsuarioAfiliadaGerenciar']);
     fixture.detectChanges();
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
     for (const rotuloSemRota of [
-      'Anunciantes', 'Tipos de Suporte',
+      'Anunciantes',
     ]) {
       expect(texto).not.toContain(rotuloSemRota);
     }
@@ -191,7 +192,7 @@ describe('SidebarComponent', () => {
       // Entregues pelo plano 3.
       '/agencias', '/kyc/app', '/prospeccao', '/campanhas', '/configuracoes/cadastro-acesso',
       // Entregues pelo plano 5.
-      '/pecas/valores', '/relatorios',
+      '/pecas/valores', '/formatos', '/relatorios',
       // Entregues pelo plano 4.
       '/checkout', '/ordens-servico',
     ];
@@ -242,7 +243,7 @@ describe('SidebarComponent', () => {
       .map((a) => a.getAttribute('href'))
       .filter((h) => !h?.startsWith('/marketing'));
     expect(hrefs).toEqual([
-      '/dashboard', '/locais', '/pecas/valores', '/agencias', '/kyc/app', '/prospeccao', '/campanhas',
+      '/dashboard', '/locais', '/pecas/valores', '/formatos', '/agencias', '/kyc/app', '/prospeccao', '/campanhas',
       '/pedidos-reserva', '/pedidos-insercao', '/programacao', '/checkout', '/ordens-servico', '/relatorios',
       '/configuracoes/cadastro-acesso', '/usuarios', '/usuarios-operadores',
     ]);

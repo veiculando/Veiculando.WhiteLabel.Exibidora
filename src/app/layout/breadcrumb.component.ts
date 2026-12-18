@@ -17,6 +17,7 @@ const ROTULOS: Record<string, string> = {
   'locais/:id/pecas/nova': 'Locais — Nova peça',
   'locais/:id/pecas/:id': 'Locais — Peça',
   'pecas/valores': 'Valores de peças',
+  formatos: 'Tipos de Suporte e Formatos',
   programacao: 'Operacional — Programação',
   checking: 'Operacional — Checking',
   checkout: 'Operacional — Check out',
