@@ -218,6 +218,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/pecas-valores/pecas-valores.component').then((m) => m.PecasValoresComponent),
       },
+      {
+        // VEI-RD-35b: só leitura, formatos em uso pelas peças.
+        path: 'formatos',
+        title: 'Tipos de Suporte e Formatos',
+        data: { permission: 'PecaGerenciar' },
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/formatos/formatos.component').then((m) => m.FormatosComponent),
+      },
 
       // --- Comercial ---
       {
