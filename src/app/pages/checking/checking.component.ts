@@ -154,7 +154,7 @@ import {
                       <app-photo-upload
                         [uploadUrl]="bffUrl + '/checking/enviar-foto/' + item.idPedidoItem"
                         [listUrl]="bffUrl + '/checking/item/' + item.idPedidoItem + '/fotos'"
-                        [limiteMb]="15" titulo="Comprovação do item"
+                        tipo="checking" titulo="Comprovação do item"
                         (confirmado)="atualizarStatus()" />
                       </td>
                     </tr>

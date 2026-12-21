@@ -37,7 +37,8 @@ describe('OrdemServicoDetalheComponent', () => {
     httpMock = TestBed.inject(HttpTestingController);
   }
 
-  afterEach(() => httpMock.verify());
+  // VEI-RD-156e: a regra de upload vem do BFF; aqui vale o padrão.
+  afterEach(() => { httpMock.match('/api/wl/uploads/politica').forEach(r => r.flush([])); httpMock.verify(); });
 
   function abrir(fixture: { detectChanges(): void }) {
     fixture.detectChanges();
