@@ -19,7 +19,8 @@ describe('PhotoUploadComponent', () => {
     fixture.detectChanges();
     http.expectOne(list).flush([]);
   });
-  afterEach(() => http.verify());
+  // VEI-RD-156e: a regra de upload vem do BFF; aqui vale o padrão.
+  afterEach(() => { http.match('/api/wl/uploads/politica').forEach(r => r.flush([])); http.verify(); });
 
   function choose(file = new File(['imagem'], 'foto.png', { type: 'image/png' })): void {
     fixture.componentInstance.selecionar({ target: { files: [file] } } as unknown as Event);
@@ -67,7 +68,7 @@ describe('PhotoUploadComponent', () => {
   ])('recusa arquivo incompatível antes do POST', file => {
     choose(file); fixture.componentInstance.enviar();
     http.expectNone(url);
-    expect(fixture.componentInstance.erro()).toContain('JPG ou PNG');
+    expect(fixture.componentInstance.erro()).toContain('Foto da peça'); // mensagem da PoliticaUpload (VEI-RD-156e)
   });
 
   it('recarrega os arquivos persistidos e faz download autenticado pelo BFF', () => {

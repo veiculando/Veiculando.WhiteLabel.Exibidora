@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { TipoUpload, UploadPoliticaService } from '../core/uploads/upload-politica.service';
 import { Component, EventEmitter, Input, OnChanges, Output, inject, signal } from '@angular/core';
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { mensagemDeErro } from '../core/http/api-error';
@@ -20,10 +21,10 @@ export interface FotoPersistida {
   template: `
     <section class="photo-upload" [attr.aria-label]="titulo">
       <h3>{{ titulo }}</h3>
-      <p class="hint">JPG ou PNG · até {{ limiteMb }} MB</p>
+      <p class="hint">{{ politica.ajuda(tipo) }}</p>
       <label>
         Selecionar foto
-        <input type="file" accept="image/jpeg,image/png" [disabled]="enviando()" (change)="selecionar($event)" />
+        <input type="file" [accept]="politica.aceita(tipo)" [disabled]="enviando()" (change)="selecionar($event)" />
       </label>
       @if (selecionada()) { <p class="filename">{{ selecionada()!.name }}</p> }
       <div class="actions">
@@ -70,10 +71,12 @@ export interface FotoPersistida {
 export class PhotoUploadComponent implements OnChanges {
   @Input({ required: true }) uploadUrl = '';
   @Input({ required: true }) listUrl = '';
-  @Input() limiteMb = 10;
+  /** VEI-RD-156e: tipo da PoliticaUpload (formatos e limite vêm do BFF). */
+  @Input() tipo: TipoUpload = 'foto-peca';
   @Input() titulo = 'Foto da peça';
   @Output() confirmado = new EventEmitter<void>();
   private readonly http = inject(HttpClient);
+  readonly politica = inject(UploadPoliticaService);
   readonly fotos = signal<FotoPersistida[]>([]);
   readonly selecionada = signal<File | null>(null);
   readonly enviando = signal(false);
@@ -90,8 +93,9 @@ export class PhotoUploadComponent implements OnChanges {
     const file = input.files?.[0] ?? null;
     this.erro.set(''); this.sucesso.set(''); this.selecionada.set(null);
     if (!file) return;
-    if (!['image/jpeg', 'image/png'].includes(file.type) || file.size === 0 || file.size > this.limiteMb * 1024 * 1024) {
-      this.erro.set(`Escolha uma foto JPG ou PNG, não vazia, de até ${this.limiteMb} MB.`);
+    const invalido = this.politica.validar(this.tipo, file); // VEI-RD-156e: regra do BFF
+    if (invalido) {
+      this.erro.set(invalido);
       input.value = '';
       return;
     }

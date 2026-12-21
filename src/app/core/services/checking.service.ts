@@ -4,8 +4,6 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ItemChecking, PiAutorizada, PiChecking } from '../models/wl.models';
 
-/** Limite aceito pelo `CheckingController` (`maxBytes = 15 * 1024 * 1024`). */
-export const LIMITE_FOTO_CHECKING_BYTES = 15 * 1024 * 1024;
 
 @Injectable({ providedIn: 'root' })
 export class CheckingService {

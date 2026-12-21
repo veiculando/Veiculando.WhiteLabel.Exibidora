@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { UploadPoliticaService } from '../../core/uploads/upload-politica.service';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { mensagemDeErro } from '../../core/http/api-error';
 import { OperadorCampo, OsDetalhe, OsPecaIncluida, STATUS_OS_ROTULOS } from '../../core/models/wl.models';
@@ -150,7 +151,7 @@ import {
                       <aurum-status-pill rotulo="Enviada" tom="solido-verde" />
                     } @else if (podeEnviarFoto()) {
                       <label class="od-foto-galeria">{{ enviandoPeca === peca.idPeca ? 'Enviando…' : 'Enviar da galeria' }}
-                        <input type="file" accept="image/jpeg,image/png" [disabled]="enviandoPeca !== null"
+                        <input type="file" [accept]="politica.aceita('checking')" [disabled]="enviandoPeca !== null"
                           [attr.aria-label]="'Foto da galeria da peça ' + peca.codigo" (change)="enviarFoto(peca, $event)" />
                       </label>
                     } @else {
@@ -237,6 +238,7 @@ import {
 export class OrdemServicoDetalheComponent implements OnInit {
   readonly String = String;
   private service = inject(OrdemServicoService);
+  readonly politica = inject(UploadPoliticaService);
   private route = inject(ActivatedRoute);
 
   detalhe: OsDetalhe | null = null;
@@ -317,6 +319,8 @@ export class OrdemServicoDetalheComponent implements OnInit {
     const campo = evento.target as HTMLInputElement;
     const arquivo = campo.files?.[0];
     if (!arquivo || !this.detalhe || !this.podeEnviarFoto() || this.enviandoPeca !== null) return;
+    const invalido = this.politica.validar('checking', arquivo); // VEI-RD-156e
+    if (invalido) { this.erro = invalido; campo.value = ''; return; }
     this.enviandoPeca = peca.idPeca;
     this.erro = null;
     this.service.fotoGaleria(this.detalhe.id, peca.idPeca, arquivo).subscribe({
